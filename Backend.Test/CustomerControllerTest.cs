@@ -1,0 +1,233 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Backend.Api.Controllers;
+using Backend.Api.Dtos;
+using Backend.Api.Models;
+using Backend.Api.Repositories;
+using FluentAssertions;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Moq;
+using Xunit;
+
+namespace Backend.UnitTests
+{
+    public class CustomerControllerTest
+    {
+        private readonly Mock<ICustomerRepository> repositoryStub = new();
+        private readonly Mock<ILogger<CustomerController>> loggerStub = new();
+
+        [Fact]
+        public async Task Test_GetCustomerAsync_GetEmptyResult()
+        {
+            // Arrange
+            repositoryStub.Setup(repo => repo.GetCustomerAsync(It.IsAny<Guid>()))
+                .ReturnsAsync((Customer)null);
+
+            var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
+
+            // Act
+            var result = await controller.GetCustomerAsync(Guid.NewGuid());
+
+            // Assert
+            result.Result.Should().BeOfType<NotFoundResult>();
+        }
+
+        [Fact]
+        public async Task Test_GetCustomerAsync_GetExpectedCustomer()
+        {
+            // Arrange
+            Customer expectedCustomer = DummyCustomer();
+
+            repositoryStub.Setup(repo => repo.GetCustomerAsync(It.IsAny<Guid>()))
+                .ReturnsAsync(expectedCustomer);
+
+            var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
+
+            // Act
+            var result = await controller.GetCustomerAsync(Guid.NewGuid());
+
+            // Assert
+            result.Value.Should().BeEquivalentTo(expectedCustomer);
+        }
+
+        [Fact]
+        public async Task Test_GetCustomersAsync_GetAllCustomers()
+        {
+            // Arrange
+            var expectedCustomers = new[] { DummyCustomer(), DummyCustomer(), DummyCustomer() };
+
+            repositoryStub.Setup(repo => repo.GetCustomersAsync())
+                .ReturnsAsync(expectedCustomers);
+
+            var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
+
+
+            // Act
+            var actualCustomers = await controller.GetCustomersAsync();
+
+            // Assert
+            // actualCustomers.Should().AllBeOfType<Customer>();
+            actualCustomers.Should().BeEquivalentTo(expectedCustomers);
+        }
+
+        [Fact]
+        public async Task Test_GetCustomersAsync_GetMatchingCustomers()
+        {
+            // Arrange
+            var nameToMatch = Faker.Name.First();
+            var allCustomers = new[]
+            {
+                new Customer(){ FirstName =  "NOT_A_REAL_NAME", LastName = Faker.Name.Last() },
+                new Customer(){ FirstName =  nameToMatch , LastName = Faker.Name.Last()},
+                new Customer(){ FirstName = Faker.Name.First() , LastName =  nameToMatch }
+            };
+
+            var filteredCustomers = allCustomers.Where(
+                    c => c.FirstName.Contains(nameToMatch, StringComparison.OrdinalIgnoreCase)
+                    || c.LastName.Contains(nameToMatch, StringComparison.OrdinalIgnoreCase));
+
+            repositoryStub.Setup(repo => repo.QueryCustomersAsync(It.IsAny<String>()))
+                .ReturnsAsync(filteredCustomers);
+
+
+
+            var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
+
+            // Act
+            IEnumerable<Customer> foundCustomers = await controller.GetCustomersAsync(nameToMatch);
+
+            // Assert
+            foundCustomers.Should().BeEquivalentTo(filteredCustomers);
+
+        }
+
+        [Fact]
+        public async Task Test_CreateCustomerAsync_GetCreatedCustomer()
+        {
+            // Arrange
+            var newCustomer = new CreateCustomerDto(
+               Faker.Name.First(),
+               Faker.Name.Last()
+            );
+
+            var customerWithId = new Customer()
+            {
+                Id = Guid.NewGuid(),
+                FirstName = newCustomer.Firstname,
+                LastName = newCustomer.Lastname
+            };
+
+            repositoryStub.Setup(repo => repo.CreateCustomerAsync(It.IsAny<Customer>()))
+                .ReturnsAsync(customerWithId);
+
+            var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
+
+            // Act
+            var result = await controller.CreateCustomerAsync(newCustomer);
+
+            // Assert
+            var createdCustomer = result.Value as Customer ;
+            newCustomer.Should().BeEquivalentTo(
+                createdCustomer,
+                options => options.ComparingByMembers<CustomerDto>().ExcludingMissingMembers()
+            );
+            createdCustomer.Id.Should().NotBeEmpty();
+
+        }
+
+         [Fact]
+        public async Task Test_UpdateCustomerAsync_GetNoFoundMessage()
+        {
+            // Arrange
+            repositoryStub.Setup(repo => repo.GetCustomerAsync(It.IsAny<Guid>()))
+                .ReturnsAsync((Customer)null);
+
+            var itemToUpdate = new UpdateCustomerDto(
+                Guid.NewGuid(),
+                Faker.Name.First(),
+                Faker.Name.Last()
+            );
+
+            var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
+
+            // Act
+            var result = await controller.UpdateCustomerAsync(It.IsAny<Guid>(), itemToUpdate);
+
+            // Assert
+            result.Should().BeOfType<NotFoundResult>();
+        }
+
+        [Fact]
+        public async Task Test_UpdateCustomerAsync_GeSuccessfulMessage()
+        {
+            // Arrange
+            Customer existingCustomer = DummyCustomer();
+            repositoryStub.Setup(repo => repo.GetCustomerAsync(It.IsAny<Guid>()))
+                .ReturnsAsync(existingCustomer);
+
+            var itemId = existingCustomer.Id;
+            var itemToUpdate = new UpdateCustomerDto(
+                itemId,
+                Faker.Name.First(),
+                Faker.Name.Last()
+            );
+
+            var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
+
+            // Act
+            var result = await controller.UpdateCustomerAsync(itemId, itemToUpdate);
+
+            // Assert
+            result.Should().BeOfType<NoContentResult>();
+        }
+
+        [Fact]
+        public async Task Test_DeleteCustomerAsync_GeNotFoundMessage()
+        {
+            // Arrange
+            Customer existingCustomer = DummyCustomer();
+            repositoryStub.Setup(repo => repo.GetCustomerAsync(It.IsAny<Guid>()))
+                .ReturnsAsync((Customer)null);
+
+            var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
+
+            // Act
+            var result = await controller.DeleteCustomerAsync(existingCustomer.Id);
+
+            // Assert
+            result.Should().BeOfType<NotFoundResult>();
+        }
+
+        [Fact]
+        public async Task Test_DeleteCustomerAsync_GeSuccessfulMessage()
+        {
+            // Arrange
+            Customer existingCustomer = DummyCustomer();
+            repositoryStub.Setup(repo => repo.GetCustomerAsync(It.IsAny<Guid>()))
+                .ReturnsAsync(existingCustomer);
+
+            var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
+
+            // Act
+            var result = await controller.DeleteCustomerAsync(existingCustomer.Id);
+
+            // Assert
+            result.Should().BeOfType<NoContentResult>();
+        }
+
+        private Customer DummyCustomer()
+        {
+            return new()
+            {
+                Id = Guid.NewGuid(),
+                FirstName = Faker.Name.First(),
+                LastName = Faker.Name.Last(),
+                CreatedDate = DateTimeOffset.UtcNow,
+                ModifiedDate = DateTimeOffset.UtcNow
+            };
+        }
+    }
+}
