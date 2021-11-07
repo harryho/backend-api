@@ -4,9 +4,9 @@ A demo application which only has a simple Customer API.
 
 ### Overview
 
-The restful API is built on the top of .Net 5. It supports GET, POST, PUT and DELETE actions. The data will be stored into in-memory storage. The application includes some unit tests. 
+The restful API is built on the top of .Net 5. It supports GET, POST, PUT and DELETE methods. The data will be stored into the in-memory storage. The application includes some unit tests. 
 
-There are 2 projects. One is the API application, another is the test project. 
+There are total 2 projects. One is the API project, another is the test project. 
 
 ### Rerequisite
 
@@ -55,7 +55,7 @@ dotnet run --no-launch-profile
 
 ```
 
-* Test 
+* Run Unit Test 
   
 ```
 cd <the_repository_location>/Backup.Test
@@ -63,10 +63,17 @@ cd <the_repository_location>/Backup.Test
 dotnet test
 ```
 
+#### Test with Swagger 
+
+The application comes with Swagger. You can test the API with Swagger. Please check out the information about how to launch the app.
+
+> The swagger can be accessed from https://localhost:5001/swagger/index.html
 
 ### Docker 
 
 If you have docker installed, you can build and run the app with docker. 
+
+#### Build an launch the 
 
 ```shell
 
@@ -76,13 +83,14 @@ cd <the_repo_location>/Backup.Api
 ## Build docker image
 docker build --rm --pull -f Dockerfile  -t "backend-api:latest" .
 
-## Run docker image 
+## Run docker container 
 docker run -it --rm  --publish 8888:80  --name  bapi backend-api:latest
 
 ```
 
-### Test with Curl & Jq
+#### Test docker container with Curl & Jq
 
+> The command requires the curl & jq installed
 
 ```shell
 ## Add a new customer
@@ -113,8 +121,6 @@ curl -I -X DELETE "http://localhost:8888/customers/$CID"
 ```
 
 
-### Test with Swagger 
 
-The application comes with Swagger. You can test the API with Swagger. Please check out the information about how to launch the app. 
 
 
