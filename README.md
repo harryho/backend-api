@@ -57,7 +57,7 @@ dotnet run --no-launch-profile
 
 * Run Unit Test 
   
-```
+```shell
 cd <the_repository_location>/Backup.Test
 ## Run some test
 dotnet test
@@ -65,7 +65,7 @@ dotnet test
 
 #### Test with Swagger 
 
-The application comes with Swagger. You can test the API with Swagger. Please check out the information about how to launch the app.
+The application comes with Swagger. You can test the API with Swagger   after you launch the api in the development mode as I mentioned above.  
 
 > The swagger can be accessed from https://localhost:5001/swagger/index.html
 

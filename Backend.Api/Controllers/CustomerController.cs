@@ -26,16 +26,18 @@ namespace Backend.Api.Controllers
 
         // GET /customers?name=any_value
         [HttpGet]
-        public async Task<IEnumerable<Customer>> GetCustomersAsync(string name = null)
+        public async Task<IEnumerable<CustomerDto>> GetCustomersAsync(string name = null)
         {
-            var customers = new List<Customer>().AsEnumerable();
+            var customers = new List<CustomerDto>().AsEnumerable();
             if (!string.IsNullOrWhiteSpace(name))
             {
-                customers = (await repository.QueryCustomersAsync(name));
+                customers = (await repository.QueryCustomersAsync(name))
+                                    .Select(c => Mappings.Mapper.Map<Customer, CustomerDto>(c));
             }
             else
             {
-                customers = (await repository.GetCustomersAsync());
+                customers = (await repository.GetCustomersAsync())
+                                    .Select(c => Mappings.Mapper.Map<Customer, CustomerDto>(c));
             }
 
             logger.LogInformation($"{DateTime.UtcNow.ToString("hh:mm:ss")}: Retrieved {customers.Count()} customers");
@@ -45,7 +47,7 @@ namespace Backend.Api.Controllers
 
         // GET /customers/{id}
         [HttpGet("{id}")]
-        public async Task<ActionResult<Customer>> GetCustomerAsync(Guid id)
+        public async Task<ActionResult<CustomerDto>> GetCustomerAsync(Guid id)
         {
             var customer = await repository.GetCustomerAsync(id);
 
@@ -54,17 +56,17 @@ namespace Backend.Api.Controllers
                 return NotFound();
             }
 
-            return customer;
+            return Mappings.Mapper.Map<Customer, CustomerDto>(customer);
         }
 
         // POST /customers
         [HttpPost]
-        public async Task<ActionResult<Customer>> CreateCustomerAsync(CreateCustomerDto customerDto)
+        public async Task<ActionResult<CustomerDto>> CreateCustomerAsync(CreateCustomerDto customerDto)
         {
             var customer = await repository.CreateCustomerAsync(
                Mappings.Mapper.Map<CreateCustomerDto, Customer>(customerDto));
 
-            return customer;
+            return Mappings.Mapper.Map<Customer, CustomerDto>(customer);;
         }
 
         // PUT /customers/{id}

@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
+using Backend.Api;
 
 namespace Backend.UnitTests
 {
@@ -50,7 +51,12 @@ namespace Backend.UnitTests
             var result = await controller.GetCustomerAsync(Guid.NewGuid());
 
             // Assert
-            result.Value.Should().BeEquivalentTo(expectedCustomer);
+            var foundCustomer = result.Value as CustomerDto;
+
+            expectedCustomer.Should().BeEquivalentTo(
+                   foundCustomer,
+                   options => options.ComparingByMembers<CustomerDto>().ExcludingMissingMembers()
+               );
         }
 
         [Fact]
@@ -70,7 +76,8 @@ namespace Backend.UnitTests
 
             // Assert
             // actualCustomers.Should().AllBeOfType<Customer>();
-            actualCustomers.Should().BeEquivalentTo(expectedCustomers);
+            actualCustomers.Select(c => Mappings.Mapper.Map<CustomerDto, Customer>(c))
+                .Should().BeEquivalentTo(expectedCustomers);
         }
 
         [Fact]
@@ -97,10 +104,11 @@ namespace Backend.UnitTests
             var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
 
             // Act
-            IEnumerable<Customer> foundCustomers = await controller.GetCustomersAsync(nameToMatch);
+            IEnumerable<CustomerDto> foundCustomers = await controller.GetCustomersAsync(nameToMatch);
 
             // Assert
-            foundCustomers.Should().BeEquivalentTo(filteredCustomers);
+            foundCustomers.Select(c => Mappings.Mapper.Map<CustomerDto, Customer>(c))
+                .Should().BeEquivalentTo(filteredCustomers);
 
         }
 
@@ -129,7 +137,7 @@ namespace Backend.UnitTests
             var result = await controller.CreateCustomerAsync(newCustomer);
 
             // Assert
-            var createdCustomer = result.Value as Customer ;
+            var createdCustomer = result.Value as CustomerDto;
             newCustomer.Should().BeEquivalentTo(
                 createdCustomer,
                 options => options.ComparingByMembers<CustomerDto>().ExcludingMissingMembers()
@@ -138,7 +146,7 @@ namespace Backend.UnitTests
 
         }
 
-         [Fact]
+        [Fact]
         public async Task Test_UpdateCustomerAsync_GetNoFoundMessage()
         {
             // Arrange
