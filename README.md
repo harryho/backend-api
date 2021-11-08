@@ -10,8 +10,8 @@ There are total 2 projects. One is the API project, another is the test project.
 
 ### Rerequisite
 
-* Install .Net 5 (Required)
-* Install Docker (Optional)
+* Install .Net 5 
+* Install Docker 
 * Install Curl (Optional)
 * Install Jq (Optional)
 
@@ -26,7 +26,7 @@ __Clone the repository from github__
 
 ### Command Line 
 
-You can simply build and run the app with a few commands.
+If you have .Net 5 installed, you can simply build and run the app with a few commands.
 
 
 * Build & Run
@@ -120,7 +120,8 @@ CID=$(curl -X GET "http://localhost:8888/customers" | jq -r '.[0].id')
 curl -I -X DELETE "http://localhost:8888/customers/$CID" 
 ```
 
+### Test with Postman
 
-
+You can download the Postman [here](https://www.postman.com/downloads/) and use it to tet the API.
 
 
