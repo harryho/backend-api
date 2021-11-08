@@ -8,7 +8,7 @@ The restful API is built on the top of .Net 5. It supports GET, POST, PUT and DE
 
 There are total 2 projects. One is the API project, another is the test project. 
 
-### Rerequisite
+### Prerequisite
 
 * Install .Net 5 
 * Install Docker 
@@ -122,6 +122,6 @@ curl -I -X DELETE "http://localhost:8888/customers/$CID"
 
 ### Test with Postman
 
-You can download the Postman [here](https://www.postman.com/downloads/) and use it to tet the API.
+You can download the Postman [here](https://www.postman.com/downloads/) and use it to test the API.
 
 
