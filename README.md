@@ -11,6 +11,9 @@ There are total 2 projects. One is the API project, another is the test project.
 ### Prerequisite
 
 * Install .Net 5 
+    * Generate self-signed certificate
+            
+        `dotnet dev-certs https --trust`
 * Install Docker 
 * Install Curl (Optional)
 * Install Jq (Optional)
@@ -60,7 +63,9 @@ dotnet run --no-launch-profile
 ```shell
 cd <the_repository_location>/Backup.Test
 ## Run some test
-dotnet test
+## verbosity options: 
+##   -v | --verbosity q[uiet], m[inimal], n[ormal], d[etailed]
+dotnet test -v -m
 ```
 
 #### Test with Swagger 
