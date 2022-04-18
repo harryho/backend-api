@@ -34,8 +34,8 @@ namespace Backend.Api.Repositories
         public async Task<IEnumerable<Customer>> QueryCustomersAsync(string name)
         {
             var customer = context.Customers.Where(customer =>
-                    customer.FirstName.Contains(name, StringComparison.OrdinalIgnoreCase)
-                    || customer.LastName.Contains(name, StringComparison.OrdinalIgnoreCase))
+                    customer.Firstname.Contains(name, StringComparison.OrdinalIgnoreCase)
+                    || customer.Lastname.Contains(name, StringComparison.OrdinalIgnoreCase))
                     .AsNoTracking().ToList();
 
             return await Task.FromResult(customer);

@@ -87,14 +87,14 @@ namespace Backend.UnitTests
             var nameToMatch = Faker.Name.First();
             var allCustomers = new[]
             {
-                new Customer(){ FirstName =  "NOT_A_REAL_NAME", LastName = Faker.Name.Last() },
-                new Customer(){ FirstName =  nameToMatch , LastName = Faker.Name.Last()},
-                new Customer(){ FirstName = Faker.Name.First() , LastName =  nameToMatch }
+                new Customer(){ Firstname =  "NOT_A_REAL_NAME", Lastname = Faker.Name.Last() },
+                new Customer(){ Firstname =  nameToMatch , Lastname = Faker.Name.Last()},
+                new Customer(){ Firstname = Faker.Name.First() , Lastname =  nameToMatch }
             };
 
             var filteredCustomers = allCustomers.Where(
-                    c => c.FirstName.Contains(nameToMatch, StringComparison.OrdinalIgnoreCase)
-                    || c.LastName.Contains(nameToMatch, StringComparison.OrdinalIgnoreCase));
+                    c => c.Firstname.Contains(nameToMatch, StringComparison.OrdinalIgnoreCase)
+                    || c.Lastname.Contains(nameToMatch, StringComparison.OrdinalIgnoreCase));
 
             repositoryStub.Setup(repo => repo.QueryCustomersAsync(It.IsAny<String>()))
                 .ReturnsAsync(filteredCustomers);
@@ -118,14 +118,16 @@ namespace Backend.UnitTests
             // Arrange
             var newCustomer = new CreateCustomerDto(
                Faker.Name.First(),
-               Faker.Name.Last()
+               Faker.Name.Last(),
+               new DateTimeOffset(new DateTime(1999, 9, 9, 0, 0, 0), new TimeSpan(10, 0, 0))
             );
 
             var customerWithId = new Customer()
             {
                 Id = Guid.NewGuid(),
-                FirstName = newCustomer.Firstname,
-                LastName = newCustomer.Lastname
+                Firstname = newCustomer.Firstname,
+                Lastname = newCustomer.Lastname,
+                Dob = newCustomer.Dob
             };
 
             repositoryStub.Setup(repo => repo.CreateCustomerAsync(It.IsAny<Customer>()))
@@ -156,7 +158,8 @@ namespace Backend.UnitTests
             var itemToUpdate = new UpdateCustomerDto(
                 Guid.NewGuid(),
                 Faker.Name.First(),
-                Faker.Name.Last()
+                Faker.Name.Last(),
+                new DateTimeOffset(new DateTime(1999, 9, 9, 0, 0, 0), new TimeSpan(10, 0, 0))
             );
 
             var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
@@ -180,7 +183,8 @@ namespace Backend.UnitTests
             var itemToUpdate = new UpdateCustomerDto(
                 itemId,
                 Faker.Name.First(),
-                Faker.Name.Last()
+                Faker.Name.Last(),
+                new DateTimeOffset(new DateTime(1999, 9, 9, 0, 0, 0), new TimeSpan(10, 0, 0))
             );
 
             var controller = new CustomerController(repositoryStub.Object, loggerStub.Object);
@@ -231,8 +235,9 @@ namespace Backend.UnitTests
             return new()
             {
                 Id = Guid.NewGuid(),
-                FirstName = Faker.Name.First(),
-                LastName = Faker.Name.Last(),
+                Firstname = Faker.Name.First(),
+                Lastname = Faker.Name.Last(),
+                Dob = new DateTimeOffset(new DateTime(1999, 9, 9, 0, 0, 0), new TimeSpan(10, 0, 0)),
                 CreatedDate = DateTimeOffset.UtcNow,
                 ModifiedDate = DateTimeOffset.UtcNow
             };

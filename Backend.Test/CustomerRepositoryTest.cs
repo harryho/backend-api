@@ -71,9 +71,9 @@ namespace Backend.UnitTests
             var nameToMatch = Faker.Name.First();
             var allCustomers = new[]
             {
-                new Customer(){ FirstName =  "NOT_A_REAL_NAME", LastName = Faker.Name.Last() },
-                new Customer(){ FirstName =  nameToMatch , LastName = Faker.Name.Last()},
-                new Customer(){ FirstName = Faker.Name.First() , LastName =  nameToMatch }
+                new Customer(){ Firstname =  "NOT_A_REAL_NAME", Lastname = Faker.Name.Last() },
+                new Customer(){ Firstname =  nameToMatch , Lastname = Faker.Name.Last()},
+                new Customer(){ Firstname = Faker.Name.First() , Lastname =  nameToMatch }
             };
 
             dbContext.Customers.AddRange(allCustomers);
@@ -85,8 +85,8 @@ namespace Backend.UnitTests
 
             // Assert
             foundCustomers.Should().OnlyContain(
-                c => c.FirstName == allCustomers[1].FirstName
-                || c.LastName == allCustomers[2].LastName
+                c => c.Firstname == allCustomers[1].Firstname
+                || c.Lastname == allCustomers[2].Lastname
             );
 
         }
@@ -98,13 +98,15 @@ namespace Backend.UnitTests
             var dbContext = CreateDbContext();
             var newCustomer = new CreateCustomerDto(
                Faker.Name.First(),
-               Faker.Name.Last()
+               Faker.Name.Last(),
+               new DateTimeOffset(new DateTime(1999, 9, 9, 0, 0, 0), new TimeSpan(10, 0, 0))
             );
 
             var customerWithoutId = new Customer()
             {
-                FirstName = newCustomer.Firstname,
-                LastName = newCustomer.Lastname
+                Firstname = newCustomer.Firstname,
+                Lastname = newCustomer.Lastname,
+                Dob = newCustomer.Dob
             };
 
             var repository = new CustomerRepository(dbContext);
@@ -133,8 +135,8 @@ namespace Backend.UnitTests
             var customerToUpdate = new Customer()
             {
                 Id = customerId,
-                FirstName = Faker.Name.First(),
-                LastName = Faker.Name.Last()
+                Firstname = Faker.Name.First(),
+                Lastname = Faker.Name.Last()
             };
 
             var repository = new CustomerRepository(dbContext);
@@ -174,8 +176,9 @@ namespace Backend.UnitTests
             return new()
             {
                 Id = Guid.NewGuid(),
-                FirstName = Faker.Name.First(),
-                LastName = Faker.Name.Last(),
+                Firstname = Faker.Name.First(),
+                Lastname = Faker.Name.Last(),
+                Dob = new DateTimeOffset(new DateTime(1999, 9, 9, 0, 0, 0), new TimeSpan(10, 0, 0)),
                 CreatedDate = DateTimeOffset.UtcNow,
                 ModifiedDate = DateTimeOffset.UtcNow
             };
